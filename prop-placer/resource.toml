@@ -1,0 +1,6 @@
+type = "js"
+client-main = "client.js"
+client-files = [
+    "client.js",
+    "html/*"
+]

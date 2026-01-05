@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prop Placer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: transparent;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            max-height: 700px;
+            background: linear-gradient(135deg, rgba(15, 15, 25, 0.98) 0%, rgba(25, 25, 40, 0.98) 100%);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 50, 50, 0.9);
+            transform: scale(1.05);
+        }
+
+        .search-box {
+            padding: 20px;
+            background: rgba(20, 20, 30, 0.5);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(30, 30, 45, 0.9);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(40, 40, 55, 0.95);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .props-list {
+            max-height: 480px;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .props-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .props-list::-webkit-scrollbar-track {
+            background: rgba(30, 30, 40, 0.4);
+            border-radius: 10px;
+        }
+
+        .props-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 10px;
+        }
+
+        .props-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+        }
+
+        .prop-item {
+            background: linear-gradient(135deg, rgba(50, 50, 70, 0.5) 0%, rgba(40, 40, 60, 0.5) 100%);
+            padding: 16px 20px;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prop-item:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(139, 92, 246, 0.3) 100%);
+            border-color: #6366f1;
+            transform: translateX(6px);
+        }
+
+        .prop-item:active {
+            transform: translateX(6px) scale(0.98);
+        }
+
+        .prop-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .prop-info {
+            flex: 1;
+        }
+
+        .prop-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .prop-hash {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer {
+            background: rgba(20, 20, 30, 0.7);
+            padding: 16px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="close-btn" onclick="closeMenu()">✕</button>
+
+        <div class="header">
+            <h1>🎨 Prop Placer</h1>
+            <p>Select an object to place in the world</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search objects...">
+        </div>
+
+        <div class="props-list" id="propsList">
+            <div class="loading">Loading objects...</div>
+        </div>
+
+        <div class="footer">
+            <p>Press F5 to toggle menu | DELETE to remove nearby object</p>
+        </div>
+    </div>
+
+    <script>
+        let allProps = [];
+
+        // Init
+        if ('alt' in window) {
+            alt.on('propsData', (props) => {
+                allProps = props;
+                displayProps(props);
+            });
+
+            // Request props
+            alt.emit('requestProps');
+        } else {
+            // Browser test
+            setTimeout(() => {
+                allProps = [
+                    { name: 'Test Barrier', hash: 'prop_barrier_work05' },
+                    { name: 'Test Container', hash: 'prop_container_01a' }
+                ];
+                displayProps(allProps);
+            }, 500);
+        }
+
+        // Display props
+        function displayProps(props) {
+            const propsList = document.getElementById('propsList');
+
+            if (props.length === 0) {
+                propsList.innerHTML = '<div class="no-results">No objects found</div>';
+                return;
+            }
+
+            propsList.innerHTML = '';
+
+            const icons = ['📦', '🚧', '🪑', '🏗️', '🛠️', '💡', '🌳', '🪨', '📋', '🛢️', '🚪', '⬆️', '🔭', '⛲'];
+
+            props.forEach((prop, index) => {
+                const propItem = document.createElement('div');
+                propItem.className = 'prop-item';
+                propItem.innerHTML = `
+                    <div class="prop-icon">${icons[index % icons.length]}</div>
+                    <div class="prop-info">
+                        <div class="prop-name">${prop.name}</div>
+                        <div class="prop-hash">${prop.hash}</div>
+                    </div>
+                `;
+
+                propItem.onclick = () => selectProp(prop.name, prop.hash);
+                propsList.appendChild(propItem);
+            });
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = allProps.filter(prop =>
+                prop.name.toLowerCase().includes(searchTerm) ||
+                prop.hash.toLowerCase().includes(searchTerm)
+            );
+            displayProps(filtered);
+        });
+
+        // Select prop
+        function selectProp(name, hash) {
+            if ('alt' in window) {
+                alt.emit('propSelected', name, hash);
+            } else {
+                console.log('Selected:', name, hash);
+            }
+        }
+
+        // Close menu
+        function closeMenu() {
+            if ('alt' in window) {
+                alt.emit('closeMenu');
+            } else {
+                console.log('Close menu');
+            }
+        }
+
+        // ESC key
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'Escape') {
+                closeMenu();
+            }
+        });
+    </script>
+</body>
+</html>
